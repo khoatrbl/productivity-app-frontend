@@ -62,6 +62,7 @@ interface UserProfileContextValue extends UserProfileState {
   syncCoins: (newCoins: number) => void;
   updateDisplayName: (displayName: string) => Promise<void>;
   updateAvatar: (file: File) => Promise<void>;
+  refreshProfile: () => Promise<void>;
 }
 
 const UserProfileContext = createContext<UserProfileContextValue | null>(null);
@@ -96,6 +97,21 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
 
   /* ---------- initial load ---------- */
 
+  /* ---------- loading ---------- */
+
+  function toState(profile: ProfileDto): UserProfileState {
+    return {
+      name: profile.displayName,
+      email: profile.email,
+      subtitle: STATIC_SUBTITLE,
+      avatarUrl: profile.avatarUrl ?? undefined,
+      level: profile.currentLevel.level,
+      exp: profile.currentExp,
+      maxExp: profile.currentLevel.threshold,
+      coins: profile.coins,
+    };
+  }
+
   useEffect(() => {
     if (!token) return;
     let cancelled = false;
@@ -104,16 +120,7 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
     getProfile()
       .then((profile) => {
         if (cancelled) return;
-        setState({
-          name: profile.displayName,
-          email: profile.email,
-          subtitle: STATIC_SUBTITLE,
-          avatarUrl: profile.avatarUrl ?? undefined, // the saved avatar (was hard-coded to undefined)
-          level: profile.currentLevel.level,
-          exp: profile.currentExp,
-          maxExp: profile.currentLevel.threshold,
-          coins: profile.coins,
-        });
+        setState(toState(profile));
         setError(null);
       })
       .catch((err) => {
@@ -127,6 +134,17 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
       cancelled = true;
     };
   }, [token]);
+
+  // Pull-to-refresh: quietly replaces the numbers (no XP/coin pop animations)
+  const refreshProfile = useCallback(async () => {
+    try {
+      const profile = await getProfile();
+      setState(toState(profile));
+      setError(null);
+    } catch (err) {
+      console.error("Couldn't refresh profile:", err);
+    }
+  }, []);
 
   /* ---------- rewards: the server grants, the context displays ---------- */
 
@@ -251,6 +269,7 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
         syncCoins,
         updateDisplayName,
         updateAvatar,
+        refreshProfile,
       }}
     >
       {children}

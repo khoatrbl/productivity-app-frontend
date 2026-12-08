@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useCallback,
   useRef,
   useState,
   type ReactNode,
@@ -53,6 +54,7 @@ interface TaskContextValue {
   completion: TaskCompletion | null;
   dismissCompletion: () => void;
   isCelebrationPending: boolean; // a finish is in progress or its overlay is open
+  refreshTasks: () => Promise<void>;
 }
 
 // Subtasks always live in state sorted by position, so every consumer
@@ -83,12 +85,26 @@ export function TaskProvider({ children }: { children: ReactNode }) {
   // status response can't overwrite a toggle the server hasn't committed yet.
   const pendingSubtaskSaves = useRef(new Map<string, Set<Promise<unknown>>>());
 
-  useEffect(() => {
-    getTasks()
-      .then((list) => setTasks(list.map(withSortedSubtasks)))
-      .catch((err) => setError(err.message ?? "Failed to load tasks."))
-      .finally(() => setIsLoading(false));
+  // Reload every task from the server (used on mount and by pull-to-refresh)
+  const refreshTasks = useCallback(async () => {
+    // Let in-flight subtask saves land first, so the reload doesn't show an old tick
+    const pending = [...pendingSubtaskSaves.current.values()].flatMap((set) => [
+      ...set,
+    ]);
+    if (pending.length > 0) await Promise.allSettled(pending);
+
+    try {
+      const list = await getTasks();
+      setTasks(list.map(withSortedSubtasks));
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load tasks.");
+    }
   }, []);
+
+  useEffect(() => {
+    refreshTasks().finally(() => setIsLoading(false));
+  }, [refreshTasks]);
 
   // Backfill a start time for any task that's already IN_PROGRESS when we
   // first see it (e.g. a page refresh mid-task) but only ONCE per task —
@@ -319,6 +335,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
         completion,
         dismissCompletion: () => setCompletion(null),
         isCelebrationPending: isFinishing || completion !== null,
+        refreshTasks,
       }}
     >
       {children}
