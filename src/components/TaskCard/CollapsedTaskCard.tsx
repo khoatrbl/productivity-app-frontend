@@ -1,4 +1,4 @@
-import { ChevronRight, ListChecks, Sparkles } from "lucide-react";
+import { ChevronRight, ListChecks, Repeat, Sparkles } from "lucide-react";
 import type { TaskDto } from "../../types/TaskCardData";
 import { formatDueDateTime } from "../../utils/taskFormatter";
 import PriorityBadge from "../PriorityBadge/PriorityBadge";
@@ -31,6 +31,12 @@ function CollapsedTaskCard({ task, onExpand }: CollapsedTaskCardProps) {
           <span className="whitespace-nowrap">
             {formatDueDateTime(task.dueDate, task.dueTime)}
           </span>
+          {task.repeatDaily && (
+            <span className="flex items-center gap-1 whitespace-nowrap rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700">
+              <Repeat className="h-3 w-3" />
+              Daily
+            </span>
+          )}
           {task.subTasks.length > 0 && (
             <span className="flex items-center gap-1 whitespace-nowrap rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700">
               <ListChecks className="h-3 w-3" />

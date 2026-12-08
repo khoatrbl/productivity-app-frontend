@@ -32,6 +32,7 @@ export interface TaskDto {
   completionRewardClaimed: boolean;
   createdAt: string;
   subTasks: SubTaskDto[];
+  repeatDaily: boolean;
 
   // Filled in only on the response that completes a task
   expGranted?: number;

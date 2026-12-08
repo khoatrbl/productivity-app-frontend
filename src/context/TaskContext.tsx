@@ -21,6 +21,7 @@ import { useUserProfileContext } from "./UserProfileContext";
 import type { UpdateTaskRequest } from "../types/UpdateTaskRequest";
 import type { CreateTaskRequest } from "../types/CreateTaskRequest";
 import { usePet } from "./PetContext";
+import { toDateKey } from "../utils/calendar";
 
 export interface TaskCompletion {
   id: string;
@@ -127,7 +128,14 @@ export function TaskProvider({ children }: { children: ReactNode }) {
   const isAnyTaskActive = tasks.some(
     (t) => t.status === TaskStatus.IN_PROGRESS,
   );
-  const visibleTasks = tasks.filter((t) => t.status !== TaskStatus.COMPLETE);
+  // Finished tasks leave the list. A daily task finished today does too: its
+  // next copy is already due tomorrow, so it returns on its own day.
+  const todayKey = toDateKey(new Date());
+  const visibleTasks = tasks.filter(
+    (t) =>
+      t.status !== TaskStatus.COMPLETE &&
+      !(t.repeatDaily && t.dueDate > todayKey),
+  );
   const activeTask =
     tasks.find((t) => t.status === TaskStatus.IN_PROGRESS) ?? null;
 

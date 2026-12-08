@@ -8,6 +8,7 @@ import {
   Coins,
   Clock,
   CalendarDays,
+  Repeat,
 } from "lucide-react";
 import type { TaskDto } from "../../types/TaskCardData";
 import { TaskStatus } from "../../types/TaskStatus";
@@ -112,6 +113,12 @@ function ExpandedTaskCard({
           <CalendarDays className="h-3.5 w-3.5" />
           {formatDueDateTime(task.dueDate, task.dueTime)}
         </span>
+        {task.repeatDaily && (
+          <span className="flex items-center gap-1 text-emerald-700">
+            <Repeat className="h-3.5 w-3.5" />
+            Every day
+          </span>
+        )}
         <span className="flex items-center gap-1 text-emerald-600">
           <Sparkles className="h-3.5 w-3.5" />
           {task.totalExp} XP
