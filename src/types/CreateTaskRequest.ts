@@ -12,6 +12,7 @@ export interface CreateTaskRequest {
   dueTime: string; // "HH:mm:ss"
   priority: TaskPriority;
   sprintInMinutes: number;
+  repeatDaily: boolean;
   subTasks: CreateSubTaskRequest[];
 }
 

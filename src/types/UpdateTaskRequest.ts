@@ -16,4 +16,5 @@ export interface UpdateTaskRequest {
   priority: TaskPriority;
   sprintInMinutes: number;
   subTasks: UpdateSubTaskRequest[];
+  repeatDaily: boolean;
 }

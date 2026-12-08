@@ -7,6 +7,7 @@ import DueDateSection from "../../components/CreateTask/DueDateSection";
 import DueTimeSection from "../../components/CreateTask/DueTimeSection";
 import SprintDurationSection from "../../components/CreateTask/SprintDurationSection";
 import MicroStepsEditor from "../../components/CreateTask/MicroStepsEditor";
+import RepeatSection from "../../components/RepeatSection/RepeatSection";
 import CharCounter from "../../components/CharCounter/CharCounter";
 import { useRewardEstimate } from "../../hooks/useRewardEstimate";
 import type { TaskPriority } from "../../types/TaskPriority";
@@ -46,6 +47,7 @@ function CreateTask() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<TaskPriority>("MEDIUM");
+  const [repeatDaily, setRepeatDaily] = useState(false);
 
   // "15 minutes from now", computed once (carries into the hour and day automatically)
   const [initial] = useState(() => {
@@ -105,9 +107,13 @@ function CreateTask() {
         dueTime: `${String(hour24).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00`,
         priority,
         sprintInMinutes,
+        repeatDaily,
         subTasks: steps
           .filter((s) => s.trim())
-          .map((content, position) => ({ content: content.trim(), position })),
+          .map((content, position) => ({
+            content: content.trim(),
+            position,
+          })),
       });
       navigate(navState?.returnTo ?? "/");
     } catch (err) {
@@ -291,6 +297,7 @@ function CreateTask() {
             clearFieldError("dueTime");
           }}
         />
+        <RepeatSection value={repeatDaily} onChange={setRepeatDaily} />
         <SprintDurationSection
           value={sprintInMinutes}
           onChange={(next) => {

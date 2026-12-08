@@ -10,6 +10,7 @@ import EditMicroStepsEditor, {
   type EditableSubTask,
 } from "../../components/CreateTask/EditMicroStepsEditor";
 import CharCounter from "../../components/CharCounter/CharCounter";
+import RepeatSection from "../../components/RepeatSection/RepeatSection";
 import { useTasks } from "../../context/TaskContext";
 import { ApiError } from "../../lib/apiClient";
 import type { TaskPriority } from "../../types/TaskPriority";
@@ -45,6 +46,7 @@ function EditTask() {
   const [priority, setPriority] = useState<TaskPriority>(
     task?.priority ?? "MEDIUM",
   );
+  const [repeatDaily, setRepeatDaily] = useState(task?.repeatDaily ?? false);
 
   // "15 minutes from now", computed once
   const [nowPlus15] = useState(() => {
@@ -143,6 +145,7 @@ function EditTask() {
         dueTime: `${String(hour24).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00`,
         priority,
         sprintInMinutes,
+        repeatDaily,
         subTasks: subTasks
           .filter((s) => s.content.trim())
           .map((s, position) => ({
@@ -312,6 +315,7 @@ function EditTask() {
             clearFieldError("dueTime");
           }}
         />
+        <RepeatSection value={repeatDaily} onChange={setRepeatDaily} />
         <SprintDurationSection
           value={sprintInMinutes}
           onChange={(next) => {
