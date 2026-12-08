@@ -278,6 +278,7 @@ function PetStage({
         type="button"
         onClick={handleClick}
         aria-label={`Pet ${petName}`}
+        data-no-pull
         className={`absolute bottom-2 left-1/2 h-48 w-56 -translate-x-1/2 ${canPet ? "cursor-pointer" : "cursor-default"}`}
       >
         <motion.div
