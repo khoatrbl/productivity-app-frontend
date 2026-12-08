@@ -30,7 +30,9 @@ export interface TaskDto {
   sprintInMinutes: number;
   startExpClaimed: boolean;
   completionRewardClaimed: boolean;
-  createdAt: string;
+  createdAt: LocalDateTime;
+  startedAt?: LocalDateTime | null;
+  completedAt?: LocalDateTime | null; // set when the task is finished (used by the Done tab)
   subTasks: SubTaskDto[];
   repeatDaily: boolean;
 

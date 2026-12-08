@@ -1,7 +1,7 @@
 // pages/CreateTask/CreateTask.tsx
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Sparkles, Coins, ChevronLeft } from "lucide-react";
+import { Sparkles, Coins, ChevronLeft, RotateCcw } from "lucide-react";
 import PrioritySelector from "../../components/CreateTask/PrioritySelector";
 import DueDateSection from "../../components/CreateTask/DueDateSection";
 import DueTimeSection from "../../components/CreateTask/DueTimeSection";
@@ -34,20 +34,40 @@ const FIELD_LABELS: Record<string, string> = {
 
 const INLINE_FIELDS = new Set(["title", "description"]);
 
-type CreateTaskNavState = { dueDate?: string; returnTo?: string } | null;
+/** A finished task's fields, reused by "Do again" (no date/time: those start fresh). */
+export type TaskTemplate = {
+  title: string;
+  description: string;
+  priority: TaskPriority;
+  sprintInMinutes: number;
+  repeatDaily: boolean;
+  steps: string[];
+};
+
+type CreateTaskNavState = {
+  dueDate?: string;
+  returnTo?: string;
+  template?: TaskTemplate;
+} | null;
 
 function CreateTask() {
   const navigate = useNavigate();
   const location = useLocation();
   const navState = location.state as CreateTaskNavState;
+  const template = navState?.template;
 
   const { handleCreate } = useTasks();
   const { avatarUrl } = useUserProfileContext();
 
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [priority, setPriority] = useState<TaskPriority>("MEDIUM");
-  const [repeatDaily, setRepeatDaily] = useState(false);
+  // Prefilled from the template when reusing a finished quest
+  const [title, setTitle] = useState(template?.title ?? "");
+  const [description, setDescription] = useState(template?.description ?? "");
+  const [priority, setPriority] = useState<TaskPriority>(
+    template?.priority ?? "MEDIUM",
+  );
+  const [repeatDaily, setRepeatDaily] = useState(
+    template?.repeatDaily ?? false,
+  );
 
   // "15 minutes from now", computed once (carries into the hour and day automatically)
   const [initial] = useState(() => {
@@ -61,8 +81,10 @@ function CreateTask() {
   const [hour24, setHour24] = useState(initial.getHours());
   const [minute, setMinute] = useState(initial.getMinutes());
 
-  const [sprintInMinutes, setSprintInMinutes] = useState(20);
-  const [steps, setSteps] = useState<string[]>([]);
+  const [sprintInMinutes, setSprintInMinutes] = useState(
+    template?.sprintInMinutes ?? 20,
+  );
+  const [steps, setSteps] = useState<string[]>(template?.steps ?? []);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -171,28 +193,43 @@ function CreateTask() {
         )}
       </div>
 
-      {/* Capy's Cozy Tip */}
-      <div className="mx-4 mt-4 flex items-center gap-3 rounded-3xl bg-gray-100 p-4">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-orange-100 text-xl">
-          <img
-            src={capyCozyTip}
-            alt=""
-            className="h-11 w-11 rounded-full object-cover object-top"
-          />
-        </div>
-        <div>
-          <div className="flex items-center gap-2">
-            <p className="text-sm font-bold text-gray-900">Capy's Cozy Tip</p>
-            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-              ADHD Gentle
-            </span>
+      {/* Reusing a finished quest, or Capy's Cozy Tip */}
+      {template ? (
+        <div className="mx-4 mt-4 flex items-center gap-3 rounded-3xl bg-emerald-50 p-4">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-emerald-700">
+            <RotateCcw className="h-5 w-5" />
           </div>
-          <p className="mt-1 text-sm leading-snug text-gray-500">
-            Big tasks feel terrifying. Let's make it small enough to start
-            effortlessly!
-          </p>
+          <div>
+            <p className="text-sm font-bold text-emerald-900">Doing it again</p>
+            <p className="mt-1 text-sm leading-snug text-emerald-800/80">
+              Everything is copied from "{template.title}". Just pick a new day
+              and time.
+            </p>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="mx-4 mt-4 flex items-center gap-3 rounded-3xl bg-gray-100 p-4">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-orange-100 text-xl">
+            <img
+              src={capyCozyTip}
+              alt=""
+              className="h-11 w-11 rounded-full object-cover object-top"
+            />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <p className="text-sm font-bold text-gray-900">Capy's Cozy Tip</p>
+              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                ADHD Gentle
+              </span>
+            </div>
+            <p className="mt-1 text-sm leading-snug text-gray-500">
+              Big tasks feel terrifying. Let's make it small enough to start
+              effortlessly!
+            </p>
+          </div>
+        </div>
+      )}
 
       <div className="flex-1 space-y-5 overflow-y-auto px-4 py-5">
         {/* Title */}
